@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  /* Light Theme: Marauder's Parchment — verified WCAG AA/AAA contrast */
+  :root {
+    --bg-primary: #f4ebd4;
+    --bg-secondary: #fbf4e2;
+    --bg-card: rgba(252, 246, 231, 0.9);
+    --text-primary: #1f140a;
+    --text-secondary: #4a341e;
+    --border-subtle: rgba(133, 91, 29, 0.28);
+    --accent-gold: #9a4a06;
+    --accent-crimson: #991b1b;
+    --grid-color: rgba(133, 91, 29, 0.08);
+    --vignette-color: rgba(68, 43, 14, 0.22);
+  }
+
+  /* Dark Theme: Midnight Hogwarts — verified WCAG AA/AAA contrast */
+  .dark {
+    --bg-primary: #090812;
+    --bg-secondary: #121022;
+    --bg-card: rgba(20, 17, 36, 0.8);
+    --text-primary: #f8f1df;
+    --text-secondary: #d4c8ae;
+    --border-subtle: rgba(212, 175, 55, 0.24);
+    --accent-gold: #eab308;
+    --accent-crimson: #ef4444;
+    --grid-color: rgba(212, 175, 55, 0.06);
+    --vignette-color: rgba(0, 0, 0, 0.65);
+  }
+
+  html {
+    scroll-behavior: auto;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.45s ease, color 0.45s ease;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Cinzel", Georgia, serif;
+  }
+
+  code, pre, .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  :focus-visible {
+    outline: 2px solid #eab308;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+/* Subtle parchment paper grain texture overlay */
+.parchment-grain {
+  background-image: radial-gradient(rgba(146, 101, 36, 0.06) 1px, transparent 0),
+    radial-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 0);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+/* Soft edge vignette */
+.vignette-overlay {
+  background: radial-gradient(circle at 50% 45%, transparent 62%, var(--vignette-color) 100%);
+}
+
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  background-size: 52px 52px;
+}
+
+.glass-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.gradient-text {
+  background: linear-gradient(120deg, #fde68a 0%, #eab308 35%, #f59e0b 65%, #ef4444 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientShift 6s ease infinite;
+}
+
+:root:not(.dark) .gradient-text {
+  background: linear-gradient(120deg, #7f1d1d 0%, #9a4a06 45%, #b45309 75%, #78350f 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 3D Spellbook flip helpers */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Wingardium Leviosa floating mode */
+@keyframes leviosaFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(0.45deg);
+  }
+}
+
+.wingardium-active .glass-panel,
+.wingardium-active article {
+  animation: leviosaFloat 3.2s ease-in-out infinite;
+}
+
+.wingardium-active .glass-panel:nth-child(even),
+.wingardium-active article:nth-child(even) {
+  animation-delay: 0.45s;
+}
+
+/* Liquid wave shimmer inside potion bottles */
+@keyframes potionWave {
+  0%, 100% {
+    transform: translateX(-6%) scaleY(1);
+  }
+  50% {
+    transform: translateX(6%) scaleY(1.06);
+  }
+}
+
+.animate-potion-wave {
+  animation: potionWave 2.4s ease-in-out infinite;
+}
+
+@keyframes gradientShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #d4af37, #991b1b);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-marquee,
+  .animate-potion-wave,
+  .wingardium-active .glass-panel,
+  .wingardium-active article {
+    animation: none !important;
+    transform: none !important;
+  }
+}
