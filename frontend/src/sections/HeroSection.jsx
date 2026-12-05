@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowDownRight, Download, Sparkles } from "lucide-react";
+import { ArrowDownRight, Download } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { PROFILE } from "../assets/fallbackData";
 import MagneticButton from "../components/MagneticButton";
@@ -17,13 +17,11 @@ const EASTER_EGG_SPELLS = [
 ];
 
 /**
- * Hero section featuring 3D Golden Snitch & Time-Turner scene, typewriter role ticker,
- * Accio-responsive Resume button, and discoverable typed spell hints.
+ * Hero section featuring 3D Golden Snitch scene, typewriter role ticker,
+ * and discoverable typed spell hints.
  */
 export default function HeroSection({
   reducedMotion,
-  accioActive = false,
-  cursorCoords = { x: 0, y: 0 },
   onCastSpell,
   snitchDocked = true,
   showSnitchGreeting = false,
@@ -112,26 +110,6 @@ export default function HeroSection({
         className="pointer-events-none absolute right-1/4 bottom-0 h-96 w-96 rounded-full bg-red-700/15 blur-[140px]"
       />
 
-      {/* Accio floating Resume summoning target when "accio" is cast */}
-      {accioActive && !reducedMotion && (
-        <motion.a
-          href={PROFILE.resumeUrl}
-          download="Siddhant_Singh_Resume.pdf"
-          initial={{ scale: 0.7, opacity: 0 }}
-          animate={{
-            x: Math.max(24, Math.min(window.innerWidth - 220, cursorCoords.x - 95)),
-            y: Math.max(80, Math.min(window.innerHeight - 70, cursorCoords.y - 24)),
-            scale: 1.06,
-            opacity: 1,
-          }}
-          transition={{ type: "spring", stiffness: 120, damping: 16 }}
-          className="fixed top-0 left-0 z-[88] inline-flex items-center gap-2 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-500 to-red-700 px-5 py-3 text-sm font-bold text-white shadow-[0_0_35px_rgba(251,191,36,0.8)]"
-        >
-          <Sparkles className="h-4 w-4 animate-spin" />
-          <span>Accio Resume!</span>
-        </motion.a>
-      )}
-
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-6">
         <motion.div
           initial={{ opacity: 0, y: 28 }}
@@ -170,8 +148,7 @@ export default function HeroSection({
               as="a"
               href={PROFILE.resumeUrl}
               download="Siddhant_Singh_Resume.pdf"
-              className={`glass-panel inline-flex items-center gap-2.5 rounded-2xl px-6 py-3.5 text-sm font-semibold text-[#1f140a] transition hover:border-amber-600/70 dark:text-[#f8f1df] ${accioActive ? "ring-2 ring-amber-400 shadow-[0_0_25px_rgba(251,191,36,0.5)]" : ""
-                }`}
+              className="glass-panel inline-flex items-center gap-2.5 rounded-2xl px-6 py-3.5 text-sm font-semibold text-[#1f140a] transition hover:border-amber-600/70 dark:text-[#f8f1df]"
             >
               <Download className="h-4 w-4 text-amber-700 dark:text-amber-400" />
               <span>Download Resume</span>

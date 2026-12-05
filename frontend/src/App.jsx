@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Sparkles, X } from "lucide-react";
+import { Sparkles, TrainFront, X } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import CustomCursor from "./components/CustomCursor";
 import Footer from "./components/Footer";
 import MaraudersMapOverlay from "./components/MaraudersMapOverlay";
 import Navbar from "./components/Navbar";
+import Platform934Video from "./components/Platform934Video";
 import ScrollProgress from "./components/ScrollProgress";
 import VideoIntro from "./components/VideoIntro";
 import { useAmbientAudio } from "./hooks/useAmbientAudio";
@@ -25,6 +26,7 @@ export default function App() {
   const [mapOpen, setMapOpen] = useState(false);
 
   const [showIntro, setShowIntro] = useState(true);
+  const [showPlatformVideo, setShowPlatformVideo] = useState(false);
   const [snitchPhase, setSnitchPhase] = useState("waiting");
   const [flightFast, setFlightFast] = useState(false);
   const [showSnitchGreeting, setShowSnitchGreeting] = useState(false);
@@ -83,10 +85,11 @@ export default function App() {
     wingardiumActive,
     cursorCoords,
     castSpellByName,
+    dismissAccio,
     dismissLeviosa,
   } = useSpellEasterEggs({ setTheme, reducedMotion });
 
-  useLenis(reducedMotion || showIntro);
+  useLenis(reducedMotion || showIntro || showPlatformVideo);
 
   return (
     <div
@@ -116,6 +119,13 @@ export default function App() {
         />
       )}
 
+      {showPlatformVideo && (
+        <Platform934Video
+          active={showPlatformVideo}
+          onClose={() => setShowPlatformVideo(false)}
+        />
+      )}
+
       {!reducedMotion && snitchPhase !== "landed" && (
         <Suspense fallback={null}>
           <SnitchFlightOverlay
@@ -141,6 +151,46 @@ export default function App() {
         onClose={() => setMapOpen(false)}
         reducedMotion={reducedMotion}
       />
+
+      {/* Summoned Platform 9 3/4 button when "accio" spell is typed or clicked */}
+      <AnimatePresence>
+        {accioActive && (
+          <motion.div
+            initial={{ scale: 0.45, opacity: 0, y: 24 }}
+            animate={{
+              x:
+                cursorCoords.x > 0
+                  ? Math.max(24, Math.min(window.innerWidth - 220, cursorCoords.x - 95))
+                  : Math.max(24, window.innerWidth / 2 - 95),
+              y:
+                cursorCoords.y > 0
+                  ? Math.max(80, Math.min(window.innerHeight - 70, cursorCoords.y - 24))
+                  : Math.max(80, window.innerHeight * 0.42),
+              scale: 1.06,
+              opacity: 1,
+            }}
+            exit={{ scale: 0.7, opacity: 0 }}
+            transition={
+              reducedMotion
+                ? { duration: 0.15 }
+                : { type: "spring", stiffness: 120, damping: 16 }
+            }
+            className="fixed top-0 left-0 z-[88]"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                dismissAccio();
+                setShowPlatformVideo(true);
+              }}
+              className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-[#7f1d1d] via-red-800 to-amber-600 px-5 text-sm font-bold text-amber-50 shadow-[0_0_35px_rgba(220,38,38,0.65)] transition hover:brightness-110"
+            >
+              <TrainFront className="h-4 w-4 text-amber-200" />
+              <span>Platform 9&#190;</span>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Typed Spell Easter Egg Toast & Levitation Dismiss Bar */}
       <AnimatePresence>
@@ -181,8 +231,6 @@ export default function App() {
             element={
               <HomePage
                 reducedMotion={reducedMotion}
-                accioActive={accioActive}
-                cursorCoords={cursorCoords}
                 onCastSpell={castSpellByName}
                 snitchDocked={reducedMotion || snitchPhase === "landed"}
                 showSnitchGreeting={showSnitchGreeting}
@@ -193,7 +241,10 @@ export default function App() {
         </Routes>
       </AnimatePresence>
 
-      <Footer onReplayIntro={handleReplayIntro} />
+      <Footer
+        onReplayIntro={handleReplayIntro}
+        onOpenPlatform934={() => setShowPlatformVideo(true)}
+      />
     </div>
   );
 }

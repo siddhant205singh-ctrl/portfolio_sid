@@ -1,14 +1,13 @@
 import { motion } from "framer-motion";
 import { ArrowUp, Flame, Github, Linkedin, Mail, TrainFront } from "lucide-react";
-import { Link } from "react-router-dom";
 import { PROFILE } from "../assets/fallbackData";
 import MagneticButton from "./MagneticButton";
 
 /**
- * Harry Potter inspired footer with Mischief Managed tagline, Platform 9¾ portal link,
+ * Harry Potter inspired footer with Mischief Managed tagline, Platform 9¾ Express portal,
  * Cast it again intro replay button, and Ascendio back-to-top button.
  */
-export default function Footer({ onReplayIntro }) {
+export default function Footer({ onReplayIntro, onOpenPlatform934 }) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -44,13 +43,14 @@ export default function Footer({ onReplayIntro }) {
               </button>
             )}
 
-            <Link
-              to="/platform-9-3-4"
-              className="inline-flex h-12 items-center gap-2 rounded-2xl border border-red-800/35 bg-red-900/10 px-4 text-xs font-semibold text-[#7f1d1d] transition hover:border-red-700 dark:border-red-400/30 dark:text-red-300"
+            <button
+              type="button"
+              onClick={onOpenPlatform934}
+              className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-2xl border border-red-800/35 bg-red-900/10 px-4 text-xs font-semibold text-[#7f1d1d] transition hover:border-red-700 dark:border-red-400/30 dark:text-red-300"
             >
               <TrainFront className="h-4 w-4" />
               <span>Platform 9&#190;</span>
-            </Link>
+            </button>
 
             <MagneticButton
               onClick={scrollToTop}

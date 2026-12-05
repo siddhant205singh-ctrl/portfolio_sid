@@ -15,8 +15,6 @@ import SkillsSection from "../sections/SkillsSection";
  */
 export default function HomePage({
   reducedMotion,
-  accioActive,
-  cursorCoords,
   onCastSpell,
   snitchDocked = true,
   showSnitchGreeting = false,
@@ -28,8 +26,6 @@ export default function HomePage({
       <main id="main-content" tabIndex={-1} className="outline-none">
         <HeroSection
           reducedMotion={reducedMotion}
-          accioActive={accioActive}
-          cursorCoords={cursorCoords}
           onCastSpell={onCastSpell}
           snitchDocked={snitchDocked}
           showSnitchGreeting={showSnitchGreeting}

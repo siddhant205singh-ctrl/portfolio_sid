@@ -22,7 +22,11 @@ export function useSpellEasterEggs({ setTheme, reducedMotion }) {
       setCursorCoords({ x: e.clientX, y: e.clientY });
     };
     window.addEventListener("mousemove", trackMouse, { passive: true });
-    return () => window.removeEventListener("mousemove", trackMouse);
+    window.addEventListener("pointerdown", trackMouse, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", trackMouse);
+      window.removeEventListener("pointerdown", trackMouse);
+    };
   }, []);
 
   const showToast = useCallback((spell, message, tone = "gold") => {
@@ -43,9 +47,12 @@ export function useSpellEasterEggs({ setTheme, reducedMotion }) {
       } else if (normalized === "accio") {
         if (accioTimerRef.current) clearTimeout(accioTimerRef.current);
         setAccioActive(true);
-        document.getElementById("hero")?.scrollIntoView({ behavior: "smooth" });
-        showToast("ACCIO RESUME!", "Summoning the Resume Scroll toward your wand.", "gold");
-        accioTimerRef.current = setTimeout(() => setAccioActive(false), 4500);
+        showToast(
+          "ACCIO PLATFORM 9¾!",
+          "Summoning the Platform 9¾ portal button toward your wand.",
+          "gold"
+        );
+        accioTimerRef.current = setTimeout(() => setAccioActive(false), 5200);
       } else if (normalized === "wingardium") {
         if (reducedMotion) {
           showToast(
@@ -112,6 +119,10 @@ export function useSpellEasterEggs({ setTheme, reducedMotion }) {
     wingardiumActive,
     cursorCoords,
     castSpellByName,
+    dismissAccio: () => {
+      clearTimeout(accioTimerRef.current);
+      setAccioActive(false);
+    },
     dismissLeviosa: () => setWingardiumActive(false),
   };
 }
