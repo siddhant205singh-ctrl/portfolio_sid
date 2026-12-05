@@ -1,12 +1,7 @@
 import { motion, useInView } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Award, Shield } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { ACHIEVEMENTS, HOUSE_HOURGLASSES } from "../assets/fallbackData";
+import { HOUSE_HOURGLASSES } from "../assets/fallbackData";
 import SectionHeading from "../components/SectionHeading";
-
-gsap.registerPlugin(ScrollTrigger);
 
 function HourglassCounter({ house, reducedMotion }) {
   const ref = useRef(null);
@@ -94,42 +89,11 @@ function HourglassCounter({ house, reducedMotion }) {
 }
 
 /**
- * Achievements section combining House-Point Hourglass counters and collectible badges.
+ * Achievements section combining House-Point Hourglass counters.
  */
 export default function AchievementsSection({ reducedMotion }) {
-  const sectionRef = useRef(null);
-  const trackRef = useRef(null);
-
-  useEffect(() => {
-    if (reducedMotion || !sectionRef.current || !trackRef.current) return undefined;
-
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 1024px)", () => {
-      const track = trackRef.current;
-      const getScrollAmount = () => -(track.scrollWidth - window.innerWidth + 160);
-      if (getScrollAmount() >= 0) return undefined;
-
-      const tween = gsap.to(track, {
-        x: getScrollAmount,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 8%",
-          end: () => `+=${Math.abs(getScrollAmount())}`,
-          pin: true,
-          scrub: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      return () => tween.kill();
-    });
-
-    return () => mm.revert();
-  }, [reducedMotion]);
-
   return (
-    <section id="achievements" ref={sectionRef} className="relative overflow-hidden py-24 sm:py-28">
+    <section id="achievements" className="relative overflow-hidden py-24 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
           eyebrow="05 // House Cup & Badges"
@@ -138,53 +102,9 @@ export default function AchievementsSection({ reducedMotion }) {
         />
 
         {/* House-Point Hourglasses */}
-        <div className="mb-12 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
           {HOUSE_HOURGLASSES.map((house) => (
             <HourglassCounter key={house.house} house={house} reducedMotion={reducedMotion} />
-          ))}
-        </div>
-      </div>
-
-      {/* Collectible Badges Track */}
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:max-w-none lg:px-12">
-        <div
-          ref={trackRef}
-          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:flex lg:w-max lg:flex-row lg:gap-7"
-        >
-          {ACHIEVEMENTS.map((item, idx) => (
-            <motion.div
-              key={item.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: idx * 0.06 }}
-              className={`glass-panel group relative flex flex-col justify-between overflow-hidden rounded-3xl border bg-gradient-to-br p-7 lg:w-[370px] lg:shrink-0 ${item.accent}`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-semibold tracking-wider text-[#7c3f06] dark:text-amber-300">
-                    {item.badge}
-                  </span>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full border border-amber-500/45 bg-amber-500/15 text-amber-700 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6 dark:text-amber-300">
-                    <Shield className="h-5 w-5" />
-                  </div>
-                </div>
-
-                <h3 className="mt-5 font-display text-2xl font-bold text-[#1f140a] dark:text-[#f8f1df]">
-                  {item.title}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[#4a341e] dark:text-[#d4c8ae]">
-                  {item.description}
-                </p>
-              </div>
-
-              <div className="mt-6 flex items-center justify-between border-t border-amber-800/20 pt-4 dark:border-amber-400/15">
-                <span className="font-mono text-xs font-semibold uppercase tracking-wide text-[#851d1d] dark:text-amber-300">
-                  {item.metric}
-                </span>
-                <Award className="h-4 w-4 text-amber-700 dark:text-amber-400" />
-              </div>
-            </motion.div>
           ))}
         </div>
       </div>

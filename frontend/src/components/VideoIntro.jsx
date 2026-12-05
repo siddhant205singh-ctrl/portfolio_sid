@@ -19,7 +19,8 @@ export default function VideoIntro({ active, reducedMotion, onComplete }) {
   const completedRef = useRef(false);
   const finishTimerRef = useRef(null);
 
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
+  const [needsGestureForSound, setNeedsGestureForSound] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [exitDurationSec, setExitDurationSec] = useState(SLOW_FADE_MS / 1000);
   const [progress, setProgress] = useState(0);
@@ -79,11 +80,17 @@ export default function VideoIntro({ active, reducedMotion, onComplete }) {
     const vid = videoRef.current;
     if (vid) {
       vid.currentTime = 0;
-      vid.muted = muted;
+      vid.muted = false;
+      setMuted(false);
+      setNeedsGestureForSound(false);
       const playPromise = vid.play();
       if (playPromise && typeof playPromise.catch === "function") {
         playPromise.catch(() => {
-          finishIntro(true);
+          // Browser blocked unmuted autoplay on initial load: play muted and unlock audio on first gesture
+          vid.muted = true;
+          setMuted(true);
+          setNeedsGestureForSound(true);
+          vid.play().catch(() => finishIntro(true));
         });
       }
     }
@@ -123,6 +130,27 @@ export default function VideoIntro({ active, reducedMotion, onComplete }) {
       videoRef.current.muted = muted;
     }
   }, [muted]);
+
+  // If browser blocked unmuted autoplay, automatically unmute on first user click/tap/keypress
+  useEffect(() => {
+    if (!active || !needsGestureForSound) return undefined;
+
+    const unlockSound = (e) => {
+      if (e.target?.closest?.("[data-sound-toggle='true']")) return;
+      if (videoRef.current) {
+        videoRef.current.muted = false;
+      }
+      setMuted(false);
+      setNeedsGestureForSound(false);
+    };
+
+    window.addEventListener("pointerdown", unlockSound, { once: true });
+    window.addEventListener("keydown", unlockSound, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlockSound);
+      window.removeEventListener("keydown", unlockSound);
+    };
+  }, [active, needsGestureForSound]);
 
   if (!active) return null;
 
@@ -244,7 +272,13 @@ export default function VideoIntro({ active, reducedMotion, onComplete }) {
       {/* Sound toggle */}
       <button
         type="button"
-        onClick={() => setMuted((prev) => !prev)}
+        data-sound-toggle="true"
+        onClick={() => {
+          const nextMuted = !muted;
+          if (videoRef.current) videoRef.current.muted = nextMuted;
+          setMuted(nextMuted);
+          setNeedsGestureForSound(false);
+        }}
         aria-label={muted ? "Unmute intro video" : "Mute intro video"}
         aria-pressed={!muted}
         className="absolute bottom-6 left-6 z-30 inline-flex cursor-pointer items-center gap-2 rounded-full border border-amber-400/35 bg-black/60 px-3.5 py-2 font-mono text-xs text-amber-200/90 backdrop-blur-md transition hover:border-amber-300"
@@ -254,7 +288,9 @@ export default function VideoIntro({ active, reducedMotion, onComplete }) {
         ) : (
           <Volume2 className="h-3.5 w-3.5 text-amber-300" />
         )}
-        <span className="hidden sm:inline">{muted ? "Sound Off" : "Sound On"}</span>
+        <span className="hidden sm:inline">
+          {needsGestureForSound ? "Tap for Sound" : muted ? "Sound Off" : "Sound On"}
+        </span>
       </button>
 
       {/* Skip intro button */}

@@ -65,7 +65,7 @@ export default function Footer({ onReplayIntro }) {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-amber-800/20 pt-6 text-sm text-[#4a341e] sm:flex-row sm:items-center dark:border-amber-400/15 dark:text-[#d4c8ae]">
           <p>
-            &copy; {new Date().getFullYear()} {PROFILE.name}. Crafted with React, Three.js, GSAP &amp; Express.
+            &copy; {new Date().getFullYear()} {PROFILE.name}.
           </p>
           <div className="flex items-center gap-4">
             <a

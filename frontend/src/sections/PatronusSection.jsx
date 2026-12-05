@@ -102,8 +102,7 @@ export default function PatronusSection({ reducedMotion }) {
               animate={{ opacity: 1, y: 0 }}
               className="mt-6 rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4"
             >
-              <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-sky-800 dark:text-sky-300">
-                <Sparkles className="h-3.5 w-3.5" />
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-sky-800 dark:text-sky-300">
                 <span>Patronus Form for {castName}</span>
               </div>
               <h3 className="mt-2 font-display text-2xl font-bold text-[#1f140a] dark:text-sky-100">

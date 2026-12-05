@@ -101,25 +101,6 @@ const projectsSeed = [
     featured: true,
     order: 5,
   },
-  {
-    title: "TaskFlow — Full-Stack Productivity App",
-    slug: "taskflow-todo-fullstack",
-    tagline: "Decoupled React + Express + MongoDB CRUD workflow with persistent state",
-    description:
-      "Full-stack task management application separating a responsive React client from a dedicated Express REST API backed by MongoDB, built to master end-to-end client-server data synchronization.",
-    category: "Web Apps",
-    techStack: ["React", "JavaScript", "Node.js", "Express", "MongoDB"],
-    githubUrl: "https://github.com/siddhant205singh-ctrl/Todo_list_frontend",
-    liveUrl: "https://todoproject-indol.vercel.app",
-    previewTheme: "purple-pink",
-    highlights: [
-      "Full RESTful CRUD lifecycle with optimistic UI",
-      "Dedicated frontend & backend repository architecture",
-      "Deployed seamlessly on Vercel with API integration",
-    ],
-    featured: false,
-    order: 6,
-  },
 ];
 
 const skillsSeed = [
@@ -263,7 +244,7 @@ const experienceSeed = [
     description:
       "Pursuing Bachelor of Technology in CSIT. Actively building production MERN & AI/ML applications, practicing Data Structures & Algorithms in Java, and collaborating on campus tech solutions like KIET LMS.",
     highlights: [
-      "Built 6+ deployed full-stack & AI web applications",
+      // "Built 6+ deployed full-stack & AI web applications",
       "Core focus on MERN stack, Java DSA, and Applied AI/ML",
     ],
     order: 1,
