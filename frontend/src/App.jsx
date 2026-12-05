@@ -46,6 +46,10 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [showSnitchGreeting]);
 
+  const handleClosePlatformVideo = useCallback(() => {
+    setShowPlatformVideo(false);
+  }, []);
+
   const handleRevealStart = useCallback(
     ({ immediate } = {}) => {
       if (reducedMotion) {
@@ -122,7 +126,7 @@ export default function App() {
       {showPlatformVideo && (
         <Platform934Video
           active={showPlatformVideo}
-          onClose={() => setShowPlatformVideo(false)}
+          onClose={handleClosePlatformVideo}
         />
       )}
 

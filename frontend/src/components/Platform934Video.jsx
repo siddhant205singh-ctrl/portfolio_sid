@@ -13,6 +13,8 @@ export default function Platform934Video({ active, onClose }) {
   const videoRef = useRef(null);
   const closingRef = useRef(false);
   const timerRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const [exiting, setExiting] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -28,9 +30,9 @@ export default function Platform934Video({ active, onClose }) {
     setProgress(100);
     setExiting(true);
     timerRef.current = setTimeout(() => {
-      onClose?.();
+      onCloseRef.current?.();
     }, FADE_OUT_MS);
-  }, [onClose]);
+  }, []);
 
   useEffect(() => {
     if (!active) return undefined;

@@ -13,13 +13,21 @@ export function useSpellEasterEggs({ setTheme, reducedMotion }) {
   const [cursorCoords, setCursorCoords] = useState({ x: 0, y: 0 });
 
   const bufferRef = useRef("");
+  const latestCoordsRef = useRef({ x: 0, y: 0 });
+  const accioActiveRef = useRef(false);
   const toastTimerRef = useRef(null);
   const accioTimerRef = useRef(null);
   const leviosaTimerRef = useRef(null);
 
+  accioActiveRef.current = accioActive;
+
   useEffect(() => {
     const trackMouse = (e) => {
-      setCursorCoords({ x: e.clientX, y: e.clientY });
+      const coords = { x: e.clientX, y: e.clientY };
+      latestCoordsRef.current = coords;
+      if (accioActiveRef.current) {
+        setCursorCoords(coords);
+      }
     };
     window.addEventListener("mousemove", trackMouse, { passive: true });
     window.addEventListener("pointerdown", trackMouse, { passive: true });
@@ -46,6 +54,7 @@ export function useSpellEasterEggs({ setTheme, reducedMotion }) {
         showToast("NOX!", "Candlelight dimmed — Midnight Hogwarts activated.", "midnight");
       } else if (normalized === "accio") {
         if (accioTimerRef.current) clearTimeout(accioTimerRef.current);
+        setCursorCoords(latestCoordsRef.current);
         setAccioActive(true);
         showToast(
           "ACCIO PLATFORM 9¾!",
