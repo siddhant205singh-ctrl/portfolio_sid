@@ -3,7 +3,7 @@ import { sendContactNotification } from "../utils/mailer.js";
 
 /**
  * POST /api/contact
- * Validates input, stores message in MongoDB, and sends Nodemailer notification.
+ * Validates input, stores message in MongoDB, and sends email notification.
  */
 export const submitContactMessage = async (req, res, next) => {
   try {
@@ -17,37 +17,32 @@ export const submitContactMessage = async (req, res, next) => {
     });
 
     let emailDispatched = false;
-    try {
-      const mailPromise = sendContactNotification({ name, email, message })
-        .then(async (mailResult) => {
-          if (mailResult?.sent) {
-            savedMessage.emailDispatched = true;
-            await savedMessage.save().catch(() => {});
-            return true;
-          }
-          return false;
-        })
-        .catch((mailError) => {
-          console.error("Nodemailer delivery error:", mailError.message);
-          return false;
-        });
+    let emailReason = "";
 
-      // Wait briefly for fast SMTP, but never hang the HTTP response if cloud SMTP stalls
-      emailDispatched = await Promise.race([
-        mailPromise,
-        new Promise((resolve) => setTimeout(() => resolve(false), 4500)),
-      ]);
+    try {
+      const mailResult = await sendContactNotification({ name, email, message });
+      emailDispatched = Boolean(mailResult?.sent);
+      if (emailDispatched) {
+        savedMessage.emailDispatched = true;
+        await savedMessage.save();
+      } else if (mailResult?.reason) {
+        emailReason = mailResult.reason;
+      }
     } catch (mailError) {
-      // Do not fail the API request if SMTP fails after persisting the message in MongoDB.
-      console.error("Nodemailer delivery error:", mailError.message);
+      emailReason = mailError.code || mailError.message;
+      // Keep the saved DB record even if cloud SMTP fails/blocks outbound ports
+      console.error("Email notification failed:", mailError.code || "", mailError.message);
     }
 
     return res.status(201).json({
       success: true,
-      message: "Thank you for reaching out! Your message has been received.",
+      message: emailDispatched
+        ? "Thank you for reaching out! Your message has been received and emailed."
+        : "Your message was saved in the database, but email delivery failed on the server.",
       data: {
         id: savedMessage._id,
         emailDispatched,
+        ...(emailReason && { emailReason }),
       },
     });
   } catch (error) {

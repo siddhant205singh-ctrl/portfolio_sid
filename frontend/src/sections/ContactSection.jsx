@@ -68,10 +68,14 @@ export default function ContactSection({ reducedMotion }) {
         new Promise((resolve) => setTimeout(resolve, reducedMotion ? 150 : 900)),
       ]);
 
+      const dispatched = response.data?.data?.emailDispatched !== false;
       setStatus("success");
       setFeedback(
-        response.data?.message ||
-          "Your owl has arrived safely! Message sealed and delivered."
+        dispatched
+          ? response.data?.message ||
+              "Your owl has arrived safely! Message sealed and delivered."
+          : response.data?.message ||
+              "Your message was saved, though email notification is currently disabled or blocked."
       );
       setForm(INITIAL_FORM);
     } catch (err) {
