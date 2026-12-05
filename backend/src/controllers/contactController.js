@@ -18,12 +18,25 @@ export const submitContactMessage = async (req, res, next) => {
 
     let emailDispatched = false;
     try {
-      const mailResult = await sendContactNotification({ name, email, message });
-      emailDispatched = Boolean(mailResult.sent);
-      if (emailDispatched) {
-        savedMessage.emailDispatched = true;
-        await savedMessage.save();
-      }
+      const mailPromise = sendContactNotification({ name, email, message })
+        .then(async (mailResult) => {
+          if (mailResult?.sent) {
+            savedMessage.emailDispatched = true;
+            await savedMessage.save().catch(() => {});
+            return true;
+          }
+          return false;
+        })
+        .catch((mailError) => {
+          console.error("Nodemailer delivery error:", mailError.message);
+          return false;
+        });
+
+      // Wait briefly for fast SMTP, but never hang the HTTP response if cloud SMTP stalls
+      emailDispatched = await Promise.race([
+        mailPromise,
+        new Promise((resolve) => setTimeout(() => resolve(false), 4500)),
+      ]);
     } catch (mailError) {
       // Do not fail the API request if SMTP fails after persisting the message in MongoDB.
       console.error("Nodemailer delivery error:", mailError.message);

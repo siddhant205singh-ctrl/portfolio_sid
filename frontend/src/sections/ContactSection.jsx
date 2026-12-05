@@ -78,7 +78,9 @@ export default function ContactSection({ reducedMotion }) {
       setStatus("error");
       const msg =
         err.response?.data?.message ||
-        "Stormy skies delayed the Owlery server. Please retry or send a direct email.";
+        (err.code === "ECONNABORTED"
+          ? "The Owlery server is waking up (timeout). Please retry in a few seconds."
+          : "Stormy skies delayed the Owlery server. Please retry or send a direct email.");
       setFeedback(msg);
     }
   };

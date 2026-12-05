@@ -16,20 +16,24 @@ import skillRoutes from "./src/routes/skillRoutes.js";
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Trust Render/reverse-proxy headers so express-rate-limit & req.ip work in production
+app.set("trust proxy", 1);
+
 // Security headers
 app.use(helmet());
 
-// Restrict CORS to configured frontend origin(s)
+// Restrict CORS to configured frontend origin(s), stripping any trailing slashes
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 
 app.use(
   cors({
     origin(origin, callback) {
+      const normalized = origin ? origin.replace(/\/+$/, "") : "";
       // Allow server-to-server tools (no Origin header) and whitelisted client origins
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins.includes(normalized)) {
         return callback(null, true);
       }
       return callback(new Error(`CORS policy blocked origin: ${origin}`));

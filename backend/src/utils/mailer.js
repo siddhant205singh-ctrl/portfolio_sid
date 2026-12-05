@@ -28,6 +28,9 @@ export const sendContactNotification = async ({ name, email, message }) => {
       user: emailUser,
       pass: emailPass,
     },
+    connectionTimeout: 5000,
+    greetingTimeout: 5000,
+    socketTimeout: 7000,
   });
 
   const safeName = escapeHtml(name);
