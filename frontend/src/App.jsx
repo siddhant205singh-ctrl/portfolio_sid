@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Sparkles, X } from "lucide-react";
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import CustomCursor from "./components/CustomCursor";
 import Footer from "./components/Footer";
@@ -16,6 +16,8 @@ import { useTheme } from "./hooks/useTheme";
 import HomePage from "./pages/HomePage";
 import NotFoundPage from "./pages/NotFoundPage";
 
+const SnitchFlightOverlay = lazy(() => import("./components/SnitchFlightOverlay"));
+
 export default function App() {
   const { theme, setTheme, toggleTheme } = useTheme();
   const reducedMotion = useReducedMotion();
@@ -23,6 +25,37 @@ export default function App() {
   const [mapOpen, setMapOpen] = useState(false);
 
   const [showIntro, setShowIntro] = useState(true);
+  const [snitchPhase, setSnitchPhase] = useState("waiting");
+  const [flightFast, setFlightFast] = useState(false);
+  const [showSnitchGreeting, setShowSnitchGreeting] = useState(false);
+  const hasGreetedRef = useRef(false);
+
+  const triggerGreetingOnce = useCallback(() => {
+    if (hasGreetedRef.current) return;
+    hasGreetedRef.current = true;
+    setShowSnitchGreeting(true);
+  }, []);
+
+  useEffect(() => {
+    if (!showSnitchGreeting) return undefined;
+    const timer = setTimeout(() => {
+      setShowSnitchGreeting(false);
+    }, 6200);
+    return () => clearTimeout(timer);
+  }, [showSnitchGreeting]);
+
+  const handleRevealStart = useCallback(
+    ({ immediate } = {}) => {
+      if (reducedMotion) {
+        setSnitchPhase("landed");
+        triggerGreetingOnce();
+        return;
+      }
+      setFlightFast(Boolean(immediate));
+      setSnitchPhase("flying");
+    },
+    [reducedMotion, triggerGreetingOnce]
+  );
 
   const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
@@ -31,8 +64,15 @@ export default function App() {
     }, 60);
   }, []);
 
+  const handleSnitchLanded = useCallback(() => {
+    setSnitchPhase("landed");
+    triggerGreetingOnce();
+  }, [triggerGreetingOnce]);
+
   const handleReplayIntro = useCallback(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
+    setFlightFast(false);
+    setSnitchPhase("waiting");
     setShowIntro(true);
   }, []);
 
@@ -71,8 +111,19 @@ export default function App() {
         <VideoIntro
           active={showIntro}
           reducedMotion={reducedMotion}
+          onRevealStart={handleRevealStart}
           onComplete={handleIntroComplete}
         />
+      )}
+
+      {!reducedMotion && snitchPhase !== "landed" && (
+        <Suspense fallback={null}>
+          <SnitchFlightOverlay
+            phase={snitchPhase}
+            fast={flightFast}
+            onLanded={handleSnitchLanded}
+          />
+        </Suspense>
       )}
 
       <CustomCursor reducedMotion={reducedMotion} />
@@ -133,6 +184,8 @@ export default function App() {
                 accioActive={accioActive}
                 cursorCoords={cursorCoords}
                 onCastSpell={castSpellByName}
+                snitchDocked={reducedMotion || snitchPhase === "landed"}
+                showSnitchGreeting={showSnitchGreeting}
               />
             }
           />

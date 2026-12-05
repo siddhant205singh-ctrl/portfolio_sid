@@ -1,10 +1,13 @@
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDownRight, Download, Sparkles } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { PROFILE } from "../assets/fallbackData";
 import MagneticButton from "../components/MagneticButton";
 
 const HeroCanvas = lazy(() => import("./HeroCanvas"));
+
+const SNITCH_GREETING =
+  "Welcome, curious wizard. Let me show you what I've been brewing !";
 
 const EASTER_EGG_SPELLS = [
   { name: "lumos", label: "lumos" },
@@ -22,9 +25,12 @@ export default function HeroSection({
   accioActive = false,
   cursorCoords = { x: 0, y: 0 },
   onCastSpell,
+  snitchDocked = true,
+  showSnitchGreeting = false,
 }) {
   const [roleIndex, setRoleIndex] = useState(0);
   const [typedText, setTypedText] = useState(PROFILE.roleLines[0]);
+  const [greetingText, setGreetingText] = useState("");
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -70,6 +76,24 @@ export default function HeroSection({
     return () => clearTimeout(timer);
   }, [roleIndex, reducedMotion]);
 
+  useEffect(() => {
+    if (!showSnitchGreeting) {
+      setGreetingText("");
+      return undefined;
+    }
+    if (reducedMotion) {
+      setGreetingText(SNITCH_GREETING);
+      return undefined;
+    }
+    let idx = 0;
+    const interval = setInterval(() => {
+      idx += 1;
+      setGreetingText(SNITCH_GREETING.slice(0, idx));
+      if (idx >= SNITCH_GREETING.length) clearInterval(interval);
+    }, 28);
+    return () => clearInterval(interval);
+  }, [showSnitchGreeting, reducedMotion]);
+
   const scrollToProjects = () => {
     document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -108,12 +132,12 @@ export default function HeroSection({
         </motion.a>
       )}
 
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-6">
         <motion.div
           initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: "easeOut" }}
-          className="relative z-10 lg:col-span-7"
+          className="relative z-10 lg:col-span-6"
         >
           <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-[#1f140a] sm:text-6xl lg:text-7xl dark:text-[#f8f1df]">
             Hi, I&apos;m{" "}
@@ -173,11 +197,46 @@ export default function HeroSection({
         </motion.div>
 
         <motion.div
+          id="hero-snitch-slot"
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.85, delay: 0.15 }}
-          className="relative h-[320px] w-full sm:h-[400px] lg:col-span-5 lg:h-[460px]"
+          className="relative h-[400px] w-full sm:h-[500px] lg:col-span-6 lg:h-[600px] xl:h-[640px]"
         >
+          <AnimatePresence>
+            {showSnitchGreeting && (
+              <motion.div
+                role="status"
+                aria-live="polite"
+                initial={{ opacity: 0, y: 14, scale: 0.92 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -12, scale: 0.94 }}
+                transition={{ duration: 0.55, ease: "easeOut" }}
+                className="pointer-events-none absolute top-3 left-1/2 z-20 w-[min(92%,390px)] -translate-x-1/2 sm:top-6 lg:top-8"
+              >
+                <div className="relative rounded-2xl border border-amber-600/45 bg-[#fff8e7]/92 px-4 py-3 text-center shadow-[0_12px_36px_rgba(180,83,9,0.22)] backdrop-blur-md dark:border-amber-400/50 dark:bg-[#141124]/92 dark:shadow-[0_0_38px_rgba(251,191,36,0.28)]">
+                  <p className="font-display text-sm leading-snug font-semibold tracking-wide text-[#2d1a07] sm:text-base dark:text-amber-100">
+                    <span
+                      aria-hidden="true"
+                      className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"
+                    />
+                    {greetingText}
+                    {greetingText.length < SNITCH_GREETING.length && (
+                      <span
+                        aria-hidden="true"
+                        className="ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-amber-400 align-middle"
+                      />
+                    )}
+                  </p>
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-r border-b border-amber-600/45 bg-[#fff8e7]/92 dark:border-amber-400/50 dark:bg-[#141124]/92"
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           {!reducedMotion ? (
             <Suspense
               fallback={
@@ -186,7 +245,7 @@ export default function HeroSection({
                 </div>
               }
             >
-              <HeroCanvas isMobile={isMobile} />
+              <HeroCanvas isMobile={isMobile} snitchDocked={snitchDocked} />
             </Suspense>
           ) : (
             <div className="flex h-full w-full items-center justify-center rounded-3xl border border-amber-500/25 bg-gradient-to-br from-amber-500/10 to-red-700/15">

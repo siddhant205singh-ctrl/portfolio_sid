@@ -18,6 +18,8 @@ export default function HomePage({
   accioActive,
   cursorCoords,
   onCastSpell,
+  snitchDocked = true,
+  showSnitchGreeting = false,
 }) {
   const { projects, skills, experience, usingFallback } = usePortfolioData();
 
@@ -29,6 +31,8 @@ export default function HomePage({
           accioActive={accioActive}
           cursorCoords={cursorCoords}
           onCastSpell={onCastSpell}
+          snitchDocked={snitchDocked}
+          showSnitchGreeting={showSnitchGreeting}
         />
         <GoldDivider />
         <AboutSection reducedMotion={reducedMotion} />

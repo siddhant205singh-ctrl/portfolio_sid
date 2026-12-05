@@ -14,7 +14,7 @@ const SKIP_FADE_MS = 450;
  * Phoenix rise, and wand swirl, then pausing on the peak swirl and slowly fading out
  * to reveal the live portfolio website.
  */
-export default function VideoIntro({ active, reducedMotion, onComplete }) {
+export default function VideoIntro({ active, reducedMotion, onRevealStart, onComplete }) {
   const videoRef = useRef(null);
   const completedRef = useRef(false);
   const finishTimerRef = useRef(null);
@@ -47,12 +47,13 @@ export default function VideoIntro({ active, reducedMotion, onComplete }) {
       setExitDurationSec(fadeMs / 1000);
       setProgress(100);
       setExiting(true);
+      onRevealStart?.({ immediate });
 
       finishTimerRef.current = setTimeout(() => {
         onComplete?.();
       }, fadeMs);
     },
-    [onComplete, reducedMotion]
+    [onComplete, onRevealStart, reducedMotion]
   );
 
   useEffect(() => {
