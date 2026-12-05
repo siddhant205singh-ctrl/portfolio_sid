@@ -223,6 +223,7 @@ export default function SnitchFlightOverlay({ phase = "waiting", fast = false, o
       <Canvas
         dpr={[1, 1.75]}
         camera={{ position: [0, 0, OVERLAY_CAMERA_Z], fov: OVERLAY_CAMERA_FOV }}
+        style={{ pointerEvents: "none" }}
         gl={{
           antialias: true,
           alpha: true,
@@ -230,7 +231,7 @@ export default function SnitchFlightOverlay({ phase = "waiting", fast = false, o
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.15,
         }}
-        className="h-full w-full"
+        className="pointer-events-none h-full w-full"
       >
         <StudioEnvironment />
         <ambientLight intensity={0.35} />

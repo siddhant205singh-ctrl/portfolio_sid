@@ -276,7 +276,12 @@ export default function VideoIntro({ active, reducedMotion, onRevealStart, onCom
         data-sound-toggle="true"
         onClick={() => {
           const nextMuted = !muted;
-          if (videoRef.current) videoRef.current.muted = nextMuted;
+          if (videoRef.current) {
+            videoRef.current.muted = nextMuted;
+            if (!nextMuted && videoRef.current.paused && !completedRef.current) {
+              videoRef.current.play().catch(() => {});
+            }
+          }
           setMuted(nextMuted);
           setNeedsGestureForSound(false);
         }}
