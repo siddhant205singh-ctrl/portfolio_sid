@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SPELL_WORDS = ["lumos", "nox", "accio", "wingardium"];
+const SPELL_WORDS = ["lumos", "nox", "accio"];
 
 /**
- * Listens for typed Harry Potter spell easter eggs ("lumos", "nox", "accio", "wingardium")
+ * Listens for typed Harry Potter spell easter eggs ("lumos", "nox", "accio")
  * while ignoring inputs/textareas. Also exposes programmatic casting for click/mobile triggers.
  */
-export function useSpellEasterEggs({ setTheme, reducedMotion }) {
+export function useSpellEasterEggs({ setTheme }) {
   const [activeToast, setActiveToast] = useState(null);
   const [accioActive, setAccioActive] = useState(false);
-  const [wingardiumActive, setWingardiumActive] = useState(false);
   const [cursorCoords, setCursorCoords] = useState({ x: 0, y: 0 });
 
   const bufferRef = useRef("");
@@ -17,7 +16,6 @@ export function useSpellEasterEggs({ setTheme, reducedMotion }) {
   const accioActiveRef = useRef(false);
   const toastTimerRef = useRef(null);
   const accioTimerRef = useRef(null);
-  const leviosaTimerRef = useRef(null);
 
   accioActiveRef.current = accioActive;
 
@@ -62,33 +60,9 @@ export function useSpellEasterEggs({ setTheme, reducedMotion }) {
           "gold"
         );
         accioTimerRef.current = setTimeout(() => setAccioActive(false), 5200);
-      } else if (normalized === "wingardium") {
-        if (reducedMotion) {
-          showToast(
-            "WINGARDIUM LEVIOSA",
-            "Levitation paused to honor reduced motion preferences.",
-            "crimson"
-          );
-          return;
-        }
-        if (leviosaTimerRef.current) clearTimeout(leviosaTimerRef.current);
-        setWingardiumActive((prev) => {
-          const next = !prev;
-          if (next) {
-            showToast(
-              "WINGARDIUM LEVIOSA!",
-              "Elements are levitating! Type again or dismiss to set them down.",
-              "gold"
-            );
-            leviosaTimerRef.current = setTimeout(() => setWingardiumActive(false), 7500);
-          } else {
-            showToast("FINITE INCANTATEM", "All floating artifacts returned safely.", "midnight");
-          }
-          return next;
-        });
       }
     },
-    [reducedMotion, setTheme, showToast]
+    [setTheme, showToast]
   );
 
   useEffect(() => {
@@ -117,7 +91,6 @@ export function useSpellEasterEggs({ setTheme, reducedMotion }) {
     () => () => {
       clearTimeout(toastTimerRef.current);
       clearTimeout(accioTimerRef.current);
-      clearTimeout(leviosaTimerRef.current);
     },
     []
   );
@@ -125,13 +98,11 @@ export function useSpellEasterEggs({ setTheme, reducedMotion }) {
   return {
     activeToast,
     accioActive,
-    wingardiumActive,
     cursorCoords,
     castSpellByName,
     dismissAccio: () => {
       clearTimeout(accioTimerRef.current);
       setAccioActive(false);
     },
-    dismissLeviosa: () => setWingardiumActive(false),
   };
 }

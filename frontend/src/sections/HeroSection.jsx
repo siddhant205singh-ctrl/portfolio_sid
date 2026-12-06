@@ -3,6 +3,7 @@ import { ArrowDownRight, Download } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { PROFILE } from "../assets/fallbackData";
 import MagneticButton from "../components/MagneticButton";
+import Floatable from "../features/antigravity/Floatable";
 
 const HeroCanvas = lazy(() => import("./HeroCanvas"));
 
@@ -136,23 +137,27 @@ export default function HeroSection({
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <MagneticButton
-              onClick={scrollToProjects}
-              className="inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-700 to-red-800 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-amber-700/25 transition hover:brightness-110"
-            >
-              <span>Open Spellbooks</span>
-              <ArrowDownRight className="h-4 w-4" />
-            </MagneticButton>
+            <Floatable>
+              <MagneticButton
+                onClick={scrollToProjects}
+                className="inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-700 to-red-800 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-amber-700/25 transition hover:brightness-110"
+              >
+                <span>Open Spellbooks</span>
+                <ArrowDownRight className="h-4 w-4" />
+              </MagneticButton>
+            </Floatable>
 
-            <MagneticButton
-              as="a"
-              href={PROFILE.resumeUrl}
-              download="Siddhant_Singh_Resume.pdf"
-              className="glass-panel inline-flex items-center gap-2.5 rounded-2xl px-6 py-3.5 text-sm font-semibold text-[#1f140a] transition hover:border-amber-600/70 dark:text-[#f8f1df]"
-            >
-              <Download className="h-4 w-4 text-amber-700 dark:text-amber-400" />
-              <span>Download Resume</span>
-            </MagneticButton>
+            <Floatable>
+              <MagneticButton
+                as="a"
+                href={PROFILE.resumeUrl}
+                download="Siddhant_Singh_Resume.pdf"
+                className="glass-panel inline-flex items-center gap-2.5 rounded-2xl px-6 py-3.5 text-sm font-semibold text-[#1f140a] transition hover:border-amber-600/70 dark:text-[#f8f1df]"
+              >
+                <Download className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+                <span>Download Resume</span>
+              </MagneticButton>
+            </Floatable>
           </div>
 
           {/* Interactive Typed Spell Easter Eggs Cue */}
@@ -163,8 +168,12 @@ export default function HeroSection({
             {EASTER_EGG_SPELLS.map((spell) => (
               <button
                 key={spell.name}
+                data-floatable="true"
                 type="button"
-                onClick={() => onCastSpell?.(spell.name)}
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  onCastSpell?.(spell.name, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+                }}
                 className="rounded-lg border border-amber-800/25 bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#4a341e] transition hover:border-amber-600 hover:bg-amber-500/20 dark:border-amber-400/25 dark:text-amber-200"
               >
                 {spell.label}

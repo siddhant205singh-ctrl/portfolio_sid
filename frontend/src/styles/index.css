@@ -121,24 +121,35 @@
   -webkit-backface-visibility: hidden;
 }
 
-/* Wingardium Leviosa floating mode */
-@keyframes leviosaFloat {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-10px) rotate(0.45deg);
-  }
+/* Wingardium Anti-Gravity Mode atmosphere, drag cursors & reduced-motion fallback */
+.antigravity-active {
+  --bg-primary: #fbf5e4;
 }
 
-.wingardium-active .glass-panel,
-.wingardium-active article {
-  animation: leviosaFloat 3.2s ease-in-out infinite;
+.dark.antigravity-active {
+  --bg-primary: #110e22;
 }
 
-.wingardium-active .glass-panel:nth-child(even),
-.wingardium-active article:nth-child(even) {
-  animation-delay: 0.45s;
+.antigravity-active .animate-marquee,
+.antigravity-active .enchanted-branch-track {
+  animation-play-state: paused !important;
+}
+
+.antigravity-active [data-floatable="true"] {
+  cursor: grab;
+  transition: border-color 0.25s ease;
+}
+
+.antigravity-active [data-floatable="true"][data-antigravity-dragging="true"] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.antigravity-reduced-active [data-floatable="true"] {
+  box-shadow:
+    0 0 22px rgba(251, 191, 36, 0.32),
+    inset 0 0 0 1px rgba(251, 191, 36, 0.45) !important;
+  transition: box-shadow 0.35s ease !important;
 }
 
 /* Liquid wave shimmer inside potion bottles */
@@ -183,6 +194,64 @@
   animation-play-state: paused;
 }
 
+@keyframes branchDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.enchanted-branch-track {
+  display: flex;
+  width: max-content;
+  animation: branchDrift 70s linear infinite;
+}
+
+.enchanted-branch-track:hover,
+.enchanted-branch-track:focus-within,
+.enchanted-branch-track.is-paused {
+  animation-play-state: paused;
+}
+
+@keyframes tagBreezeSway {
+  0%, 100% {
+    transform: rotate(calc(var(--tag-tilt, 0deg) - var(--tag-sway, 2.5deg)));
+  }
+  50% {
+    transform: rotate(calc(var(--tag-tilt, 0deg) + var(--tag-sway, 2.5deg)));
+  }
+}
+
+@keyframes fireflyTwinkle {
+  0%, 100% {
+    opacity: 0.35;
+    filter: brightness(0.9);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.45);
+  }
+}
+
+@keyframes canopyLeafDrift {
+  0% {
+    transform: translate3d(4vw, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.65;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(-104vw, 68px, 0) rotate(240deg);
+    opacity: 0;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -203,8 +272,8 @@
   }
   .animate-marquee,
   .animate-potion-wave,
-  .wingardium-active .glass-panel,
-  .wingardium-active article {
+  .enchanted-branch-track,
+  .enchanted-tag-sway {
     animation: none !important;
     transform: none !important;
   }

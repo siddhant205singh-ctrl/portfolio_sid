@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Sparkles, TrainFront, X } from "lucide-react";
+import { Sparkles, TrainFront } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import CustomCursor from "./components/CustomCursor";
@@ -9,6 +9,9 @@ import Navbar from "./components/Navbar";
 import Platform934Video from "./components/Platform934Video";
 import ScrollProgress from "./components/ScrollProgress";
 import VideoIntro from "./components/VideoIntro";
+import AntiGravityProvider from "./features/antigravity/AntiGravityProvider";
+import { useAntiGravity } from "./features/antigravity/useAntiGravity";
+import WandToggle from "./features/antigravity/WandToggle";
 import { useAmbientAudio } from "./hooks/useAmbientAudio";
 import { useLenis } from "./hooks/useLenis";
 import { useReducedMotion } from "./hooks/useReducedMotion";
@@ -19,9 +22,9 @@ import NotFoundPage from "./pages/NotFoundPage";
 
 const SnitchFlightOverlay = lazy(() => import("./components/SnitchFlightOverlay"));
 
-export default function App() {
+function AppContent({ reducedMotion }) {
   const { theme, setTheme, toggleTheme } = useTheme();
-  const reducedMotion = useReducedMotion();
+  const { toggle: toggleAntiGravity } = useAntiGravity();
   const location = useLocation();
   const [mapOpen, setMapOpen] = useState(false);
 
@@ -86,21 +89,26 @@ export default function App() {
   const {
     activeToast,
     accioActive,
-    wingardiumActive,
     cursorCoords,
     castSpellByName,
     dismissAccio,
-    dismissLeviosa,
-  } = useSpellEasterEggs({ setTheme, reducedMotion });
+  } = useSpellEasterEggs({ setTheme });
+
+  const handleCastSpell = useCallback(
+    (name, origin) => {
+      if (name === "wingardium") {
+        toggleAntiGravity(origin);
+        return;
+      }
+      castSpellByName(name);
+    },
+    [castSpellByName, toggleAntiGravity]
+  );
 
   useLenis(reducedMotion || showIntro || showPlatformVideo);
 
   return (
-    <div
-      className={`parchment-grain relative min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-amber-500/30 selection:text-amber-200 ${
-        wingardiumActive ? "wingardium-active" : ""
-      }`}
-    >
+    <div className="parchment-grain relative min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-amber-500/30 selection:text-amber-200">
       {/* Subtle Vignette Edges */}
       <div
         aria-hidden="true"
@@ -196,9 +204,9 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Typed Spell Easter Egg Toast & Levitation Dismiss Bar */}
+      {/* Typed Spell Easter Egg Toast */}
       <AnimatePresence>
-        {(activeToast || wingardiumActive) && (
+        {activeToast && (
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -208,25 +216,15 @@ export default function App() {
             <Sparkles className="h-4 w-4 shrink-0 text-amber-300" />
             <div className="text-xs">
               <p className="font-display font-bold tracking-wider text-amber-300">
-                {activeToast?.spell || "WINGARDIUM LEVIOSA!"}
+                {activeToast.spell}
               </p>
-              <p className="mt-0.5 text-amber-100/90">
-                {activeToast?.message || "Elements are floating gently."}
-              </p>
+              <p className="mt-0.5 text-amber-100/90">{activeToast.message}</p>
             </div>
-            {wingardiumActive && (
-              <button
-                type="button"
-                onClick={dismissLeviosa}
-                aria-label="Finite Incantatem - stop levitation"
-                className="ml-1 rounded-lg border border-amber-400/30 p-1 text-amber-300 hover:bg-amber-400/20"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
           </motion.div>
         )}
       </AnimatePresence>
+
+      <WandToggle />
 
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
@@ -235,7 +233,7 @@ export default function App() {
             element={
               <HomePage
                 reducedMotion={reducedMotion}
-                onCastSpell={castSpellByName}
+                onCastSpell={handleCastSpell}
                 snitchDocked={reducedMotion || snitchPhase === "landed"}
                 showSnitchGreeting={showSnitchGreeting}
               />
@@ -250,5 +248,14 @@ export default function App() {
         onOpenPlatform934={() => setShowPlatformVideo(true)}
       />
     </div>
+  );
+}
+
+export default function App() {
+  const reducedMotion = useReducedMotion();
+  return (
+    <AntiGravityProvider reducedMotion={reducedMotion}>
+      <AppContent reducedMotion={reducedMotion} />
+    </AntiGravityProvider>
   );
 }

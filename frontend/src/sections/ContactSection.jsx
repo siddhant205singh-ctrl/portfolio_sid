@@ -13,6 +13,7 @@ import { useState } from "react";
 import { PROFILE } from "../assets/fallbackData";
 import MagneticButton from "../components/MagneticButton";
 import SectionHeading from "../components/SectionHeading";
+import Floatable from "../features/antigravity/Floatable";
 import api from "../utils/api";
 
 const INITIAL_FORM = { name: "", email: "", message: "" };
@@ -145,6 +146,7 @@ export default function ContactSection({ reducedMotion }) {
                   </a>
                   <button
                     type="button"
+                    data-floatable="true"
                     onClick={copyEmail}
                     aria-label="Copy email address"
                     className="inline-flex items-center gap-1 rounded-lg border border-amber-800/35 px-2.5 py-1 font-mono text-xs text-[#1f140a] transition hover:border-amber-600 dark:border-amber-400/30 dark:text-amber-200"
@@ -164,6 +166,7 @@ export default function ContactSection({ reducedMotion }) {
                 {socials.map(({ name, href, icon: Icon }) => (
                   <motion.a
                     key={name}
+                    data-floatable="true"
                     href={href}
                     target={name === "Email" ? undefined : "_blank"}
                     rel={name === "Email" ? undefined : "noreferrer"}
@@ -274,7 +277,7 @@ export default function ContactSection({ reducedMotion }) {
                   exit={{ opacity: 0 }}
                 >
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div>
+                    <Floatable>
                       <label
                         htmlFor="contact-name"
                         className="mb-2 block text-sm font-medium text-[#1f140a] dark:text-[#f8f1df]"
@@ -296,9 +299,9 @@ export default function ContactSection({ reducedMotion }) {
                           {errors.name}
                         </p>
                       )}
-                    </div>
+                    </Floatable>
 
-                    <div>
+                    <Floatable>
                       <label
                         htmlFor="contact-email"
                         className="mb-2 block text-sm font-medium text-[#1f140a] dark:text-[#f8f1df]"
@@ -320,10 +323,10 @@ export default function ContactSection({ reducedMotion }) {
                           {errors.email}
                         </p>
                       )}
-                    </div>
+                    </Floatable>
                   </div>
 
-                  <div className="mt-5">
+                  <Floatable className="mt-5">
                     <label
                       htmlFor="contact-message"
                       className="mb-2 block text-sm font-medium text-[#1f140a] dark:text-[#f8f1df]"
@@ -345,7 +348,7 @@ export default function ContactSection({ reducedMotion }) {
                         {errors.message}
                       </p>
                     )}
-                  </div>
+                  </Floatable>
 
                   {status === "error" && (
                     <div
@@ -357,7 +360,7 @@ export default function ContactSection({ reducedMotion }) {
                     </div>
                   )}
 
-                  <div className="mt-6">
+                  <Floatable className="mt-6 inline-block">
                     <MagneticButton
                       type="submit"
                       className="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-amber-600 to-red-800 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-amber-600/25 transition hover:brightness-110 sm:w-auto"
@@ -365,7 +368,7 @@ export default function ContactSection({ reducedMotion }) {
                       <Feather className="h-4 w-4" />
                       <span>Send Owl</span>
                     </MagneticButton>
-                  </div>
+                  </Floatable>
                 </motion.form>
               )}
             </AnimatePresence>

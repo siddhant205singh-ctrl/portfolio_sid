@@ -30,6 +30,7 @@ function HourglassCounter({ house, reducedMotion }) {
   return (
     <div
       ref={ref}
+      data-floatable="true"
       className={`glass-panel flex flex-col items-center rounded-3xl border p-5 text-center shadow-lg ${house.borderColor} ${house.glowColor}`}
     >
       <span className="font-display text-sm font-bold tracking-wider uppercase text-[#1f140a] dark:text-[#f8f1df]">

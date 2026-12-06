@@ -3,6 +3,7 @@ import { BookOpen, Code2, ScrollText, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { PROFILE } from "../assets/fallbackData";
 import SectionHeading from "../components/SectionHeading";
+import Floatable from "../features/antigravity/Floatable";
 
 function AnimatedCounter({ value, suffix = "" }) {
   const ref = useRef(null);
@@ -67,7 +68,7 @@ export default function AboutSection({ reducedMotion }) {
             transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-5"
           >
-            <div className="glass-panel relative overflow-hidden rounded-3xl p-7 shadow-xl">
+            <Floatable className="glass-panel relative overflow-hidden rounded-3xl p-7 shadow-xl">
               <div
                 aria-hidden="true"
                 className="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-gradient-to-br from-amber-500/25 to-red-700/25 blur-2xl"
@@ -110,7 +111,7 @@ export default function AboutSection({ reducedMotion }) {
                   </div>
                 </div>
               </div>
-            </div>
+            </Floatable>
           </motion.div>
 
           <div className="lg:col-span-7">
@@ -136,6 +137,7 @@ export default function AboutSection({ reducedMotion }) {
               {PROFILE.stats.map((stat, idx) => (
                 <motion.div
                   key={stat.label}
+                  data-floatable="true"
                   initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.3 }}

@@ -22,6 +22,7 @@ function SpellBookCard({ project, reducedMotion }) {
 
   return (
     <div
+      data-floatable="true"
       data-cursor-hover="true"
       className="perspective-1200 h-[450px] w-full"
       onMouseEnter={() => {
@@ -206,6 +207,7 @@ export default function ProjectsSection({ projects, usingFallback, reducedMotion
             return (
               <button
                 key={category}
+                data-floatable="true"
                 role="tab"
                 type="button"
                 aria-selected={selected}

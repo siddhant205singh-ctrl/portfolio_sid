@@ -3,6 +3,7 @@ import { Sparkles, Wand2 } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import MagneticButton from "../components/MagneticButton";
 import SectionHeading from "../components/SectionHeading";
+import Floatable from "../features/antigravity/Floatable";
 
 const PatronusCanvas = lazy(() => import("./PatronusCanvas"));
 
@@ -72,36 +73,39 @@ export default function PatronusSection({ reducedMotion }) {
 
         <div className="glass-panel grid grid-cols-1 items-center gap-8 rounded-3xl p-6 sm:p-8 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <form onSubmit={handleCast} className="space-y-4">
-              <label
-                htmlFor="patronus-name"
-                className="block font-display text-sm font-bold tracking-wide text-[#1f140a] dark:text-[#f8f1df]"
-              >
-                Witch or Wizard Name
-              </label>
-              <input
-                id="patronus-name"
-                type="text"
-                value={nameInput}
-                onChange={(e) => setNameInput(e.target.value)}
-                placeholder="Enter your name..."
-                className="w-full rounded-xl border border-amber-800/30 bg-amber-50/85 px-4 py-3 text-sm text-[#1f140a] transition focus:border-sky-500 focus:outline-none dark:border-sky-400/30 dark:bg-[#090812]/80 dark:text-[#f8f1df]"
-              />
-              <MagneticButton
-                type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 via-cyan-600 to-indigo-700 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 transition hover:brightness-110"
-              >
-                <Wand2 className="h-4 w-4" />
-                <span>Expecto Patronum</span>
-              </MagneticButton>
-            </form>
+            <Floatable>
+              <form onSubmit={handleCast} className="space-y-4">
+                <label
+                  htmlFor="patronus-name"
+                  className="block font-display text-sm font-bold tracking-wide text-[#1f140a] dark:text-[#f8f1df]"
+                >
+                  Witch or Wizard Name
+                </label>
+                <input
+                  id="patronus-name"
+                  type="text"
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                  placeholder="Enter your name..."
+                  className="w-full rounded-xl border border-amber-800/30 bg-amber-50/85 px-4 py-3 text-sm text-[#1f140a] transition focus:border-sky-500 focus:outline-none dark:border-sky-400/30 dark:bg-[#090812]/80 dark:text-[#f8f1df]"
+                />
+                <MagneticButton
+                  type="submit"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 via-cyan-600 to-indigo-700 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 transition hover:brightness-110"
+                >
+                  <Wand2 className="h-4 w-4" />
+                  <span>Expecto Patronum</span>
+                </MagneticButton>
+              </form>
+            </Floatable>
 
-            <motion.div
-              key={patronus.name}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-6 rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4"
-            >
+            <Floatable className="mt-6">
+              <motion.div
+                key={patronus.name}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4"
+              >
               <div className="font-mono text-xs font-semibold uppercase tracking-wider text-sky-800 dark:text-sky-300">
                 <span>Patronus Form for {castName}</span>
               </div>
@@ -111,7 +115,8 @@ export default function PatronusSection({ reducedMotion }) {
               <p className="mt-1 text-sm text-[#4a341e] dark:text-sky-200/85">
                 {patronus.trait}
               </p>
-            </motion.div>
+              </motion.div>
+            </Floatable>
           </div>
 
           <div className="relative h-[300px] w-full overflow-hidden rounded-3xl border border-sky-400/30 bg-[#050b18] sm:h-[360px] lg:col-span-7">

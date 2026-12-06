@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { FlaskConical, ShieldCheck, Sparkles, Wand2 } from "lucide-react";
 import { useId, useState } from "react";
-import { TECH_MARQUEE } from "../assets/fallbackData";
+import EnchantedSkillsBranch from "../components/EnchantedSkillsBranch";
 import SectionHeading from "../components/SectionHeading";
 
 const DISCIPLINE_THEMES = {
@@ -71,6 +71,7 @@ function PotionBottle({ item, palette, index, reducedMotion }) {
 
   return (
     <div
+      data-floatable="true"
       className="relative flex flex-col items-center"
       onMouseEnter={() => setActive(true)}
       onMouseLeave={() => setActive(false)}
@@ -223,20 +224,8 @@ export default function SkillsSection({ skills, reducedMotion }) {
         />
       </div>
 
-      {/* Infinite Tech Runes Marquee */}
-      <div className="relative mb-14 overflow-hidden border-y border-amber-800/20 bg-amber-900/5 py-4 dark:border-amber-400/20 dark:bg-[#121022]/50">
-        <div className="animate-marquee flex items-center gap-4">
-          {[...TECH_MARQUEE, ...TECH_MARQUEE].map((tech, idx) => (
-            <span
-              key={`${tech}-${idx}`}
-              className="glass-panel inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-medium text-[#1f140a] dark:text-[#f8f1df]"
-            >
-              <span className="h-2 w-2 rounded-full bg-gradient-to-r from-amber-400 to-red-600" />
-              {tech}
-            </span>
-          ))}
-        </div>
-      </div>
+      {/* Enchanted Tree Branch & Hanging Parchment Skill Tags */}
+      <EnchantedSkillsBranch reducedMotion={reducedMotion} />
 
       {/* Four Spell Discipline Cards */}
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-7 px-4 sm:px-6 lg:grid-cols-2">
@@ -247,6 +236,7 @@ export default function SkillsSection({ skills, reducedMotion }) {
           return (
             <motion.div
               key={group.category}
+              data-floatable="true"
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}

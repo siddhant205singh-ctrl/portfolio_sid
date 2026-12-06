@@ -80,7 +80,7 @@ export default function ExperienceSection({ experience, reducedMotion }) {
                     <Icon className="h-3 w-3" />
                   </span>
 
-                  <div className="glass-panel rounded-3xl p-6 transition hover:border-amber-500/55">
+                  <div data-floatable="true" className="glass-panel rounded-3xl p-6 transition hover:border-amber-500/55">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="rounded-full border border-amber-700/35 bg-amber-500/10 px-3 py-1 font-mono text-xs font-semibold text-[#7c3f06] dark:border-amber-400/30 dark:text-amber-300">
                         {item.period}
