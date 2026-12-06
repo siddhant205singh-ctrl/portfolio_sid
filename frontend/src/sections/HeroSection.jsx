@@ -163,7 +163,7 @@ export default function HeroSection({
           {/* Interactive Typed Spell Easter Eggs Cue */}
           <div className="mt-7 flex flex-wrap items-center gap-2 text-xs text-[#4a341e] dark:text-[#d4c8ae]">
             <span className="font-mono uppercase tracking-wider text-[#7f1d1d] dark:text-amber-400">
-              Cast by typing or clicking:
+              Cast by typing or clicking or speaking:
             </span>
             {EASTER_EGG_SPELLS.map((spell) => (
               <button

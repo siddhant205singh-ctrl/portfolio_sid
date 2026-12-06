@@ -9,6 +9,7 @@ const SPELL_WORDS = ["lumos", "nox", "accio"];
 export function useSpellEasterEggs({ setTheme }) {
   const [activeToast, setActiveToast] = useState(null);
   const [accioActive, setAccioActive] = useState(false);
+  const [accioTarget, setAccioTarget] = useState("platform");
   const [cursorCoords, setCursorCoords] = useState({ x: 0, y: 0 });
 
   const bufferRef = useRef("");
@@ -50,13 +51,17 @@ export function useSpellEasterEggs({ setTheme }) {
       } else if (normalized === "nox") {
         setTheme("dark");
         showToast("NOX!", "Candlelight dimmed — Midnight Hogwarts activated.", "midnight");
-      } else if (normalized === "accio") {
+      } else if (normalized === "accio" || normalized === "accioresume") {
         if (accioTimerRef.current) clearTimeout(accioTimerRef.current);
         setCursorCoords(latestCoordsRef.current);
+        const isResume = normalized === "accioresume";
+        setAccioTarget(isResume ? "resume" : "platform");
         setAccioActive(true);
         showToast(
-          "ACCIO PLATFORM 9¾!",
-          "Summoning the Platform 9¾ portal button toward your wand.",
+          isResume ? "ACCIO RESUME!" : "ACCIO PLATFORM 9¾!",
+          isResume
+            ? "Summoning the Resume Scroll toward your wand."
+            : "Summoning the Platform 9¾ portal button toward your wand.",
           "gold"
         );
         accioTimerRef.current = setTimeout(() => setAccioActive(false), 5200);
@@ -98,8 +103,10 @@ export function useSpellEasterEggs({ setTheme }) {
   return {
     activeToast,
     accioActive,
+    accioTarget,
     cursorCoords,
     castSpellByName,
+    showToast,
     dismissAccio: () => {
       clearTimeout(accioTimerRef.current);
       setAccioActive(false);
