@@ -10,7 +10,7 @@ export const PROFILE = {
   tagline: "Full-Stack Developer  | B.Tech CSIT Student",
   college: "KIET Group of Institutions, Ghaziabad (2nd Year)",
   email: "siddhant205singh@gmail.com",
-  resumeUrl: "/Siddhant_Singh_Resume.pdf",
+  resumeUrl: "/Resume 2.0.pdf",
   links: {
     github: "https://github.com/siddhant205singh-ctrl",
     linkedin: "https://www.linkedin.com/in/siddhant-singh-a80153381/",

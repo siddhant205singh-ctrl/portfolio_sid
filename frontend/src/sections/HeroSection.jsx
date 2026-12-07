@@ -151,7 +151,7 @@ export default function HeroSection({
               <MagneticButton
                 as="a"
                 href={PROFILE.resumeUrl}
-                download="Siddhant_Singh_Resume.pdf"
+                download="Resume 2.0.pdf"
                 className="glass-panel inline-flex items-center gap-2.5 rounded-2xl px-6 py-3.5 text-sm font-semibold text-[#1f140a] transition hover:border-amber-600/70 dark:text-[#f8f1df]"
               >
                 <Download className="h-4 w-4 text-amber-700 dark:text-amber-400" />
