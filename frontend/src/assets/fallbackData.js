@@ -36,7 +36,7 @@ export const FALLBACK_PROJECTS = [
     category: "AI / ML",
     techStack: ["React", "Node.js", "Express", "MongoDB", "Socket.IO", "Gemini AI", "JWT"],
     githubUrl: "https://github.com/siddhant205singh-ctrl/Smart_hospital_management_system",
-    liveUrl: "https://smart-hospital-management-system-seven.vercel.app",
+    liveUrl: "https://healthms.propulsionx.in/",
     previewTheme: "cyan-violet",
     highlights: [
       "Real-time Socket.IO queue updates & predictive wait times",
